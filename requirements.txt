@@ -1,0 +1,7 @@
+pymodbus
+fastapi
+scheduler
+pymongo
+pydantic-settings
+uvicorn
+apscheduler
