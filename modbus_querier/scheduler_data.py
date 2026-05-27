@@ -27,4 +27,6 @@ async def get_scheduler_data() -> list[SchedulerData]:
             ModbusRegister(**p) for p in await registers_collection.find().to_list(1000)
         ]
 
-    return [SchedulerData(register=r, device=id_device_map[r.device_id]) for r in registers]
+    return [
+        SchedulerData(register=r, device=id_device_map[r.device_id]) for r in registers
+    ]

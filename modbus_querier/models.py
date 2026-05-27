@@ -2,9 +2,10 @@ import datetime
 from enum import Enum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, Field, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 PyObjectId = Annotated[str, BeforeValidator(str)]
+
 
 class DataType(Enum):
     INT16 = "int16"
@@ -15,6 +16,7 @@ class DataType(Enum):
     UINT64 = "uint64"
     FLOAT32 = "float32"
     FLOAT64 = "float64"
+
 
 class MongoDBModel(BaseModel):
     id: PyObjectId | None = Field(alias="_id", default=None)

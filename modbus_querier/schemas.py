@@ -1,6 +1,11 @@
 from pydantic import BaseModel
 
-from modbus_querier.models import ModbusData, ModbusDevice, ModbusRegister, ModbusRegisterBase
+from modbus_querier.models import (
+    ModbusData,
+    ModbusDevice,
+    ModbusRegister,
+    ModbusRegisterBase,
+)
 
 
 class GetDevice(ModbusDevice):

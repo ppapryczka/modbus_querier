@@ -3,11 +3,11 @@ import asyncio
 import pymodbus.client
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+from pymodbus.client.mixin import ModbusClientMixin
 
 from modbus_querier.models import RegisterTypeEnum
 from modbus_querier.scheduler_data import SchedulerData, get_scheduler_data
 
-from pymodbus.client.mixin import ModbusClientMixin
 
 async def scheduler_loop():
     scheduler = AsyncIOScheduler()
