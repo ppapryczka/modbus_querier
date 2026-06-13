@@ -30,7 +30,6 @@ class ModbusData(MongoDBModel):
     register_id: str
 
     value: int
-    status: int
     received_at: datetime.datetime = Field(default_factory=datetime_now)
 
 
@@ -52,6 +51,8 @@ class ModbusRegisterBase(BaseModel):
 
 
 class ModbusRegister(MongoDBModel, ModbusRegisterBase):
+    model_config = ConfigDict(frozen=True)
+
     device_id: str
 
 
