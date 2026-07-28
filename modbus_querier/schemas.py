@@ -36,3 +36,14 @@ class UpdateRegister(CreateRegister):
 
 class ModbusReadData(ModbusData):
     pass
+
+
+class PaginationMetadata(BaseModel):
+    total_count: int
+    page: int
+    page_size: int
+
+
+class PaginationResponse[T: BaseModel](BaseModel):
+    metadata: PaginationMetadata
+    data: list[T]

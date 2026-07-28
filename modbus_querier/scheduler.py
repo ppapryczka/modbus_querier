@@ -2,18 +2,17 @@ import asyncio
 
 import pymodbus.client
 import structlog
-from apscheduler.job import Job
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-from pymodbus.client import ModbusTcpClient
 from pymodbus.client.mixin import ModbusClientMixin
 from pymongo import AsyncMongoClient
 
 from modbus_querier.config import CONFIG
-from modbus_querier.models import RegisterTypeEnum, ModbusRegister
+from modbus_querier.models import RegisterTypeEnum
 from modbus_querier.scheduler_data import SchedulerData, get_scheduler_data
 
 logger = structlog.get_logger()
+
 
 class Scheduler:
     def __init__(self) -> None:
@@ -21,8 +20,10 @@ class Scheduler:
         self._job_hashes = {}
         self._scheduler.start()
 
-    def _add_job(self, scheduler_data: SchedulerData, data_hash: int | None = None) -> None:
-        logger.info("adding new job", register_id = scheduler_data.register.id)
+    def _add_job(
+        self, scheduler_data: SchedulerData, data_hash: int | None = None
+    ) -> None:
+        logger.info("adding new job", register_id=scheduler_data.register.id)
 
         if data_hash is None:
             data_hash = hash(scheduler_data.register)
@@ -38,11 +39,10 @@ class Scheduler:
         self._job_hashes[scheduler_data.register.id] = data_hash
 
     def _remove_job(self, job_id: str) -> None:
-        logger.info("removing job", register_id = job_id)
+        logger.info("removing job", register_id=job_id)
 
         self._scheduler.remove_job(job_id)
         del self._job_hashes[job_id]
-
 
     async def create_scheduler_jobs(self):
         scheduler_data: list[SchedulerData] = await get_scheduler_data()
@@ -66,7 +66,6 @@ class Scheduler:
         for to_remove in not_existing_registers:
             self._scheduler.remove_job(to_remove)
 
-
     @staticmethod
     async def _read_modbus_register(scheduler_data: SchedulerData) -> None:
         client = pymodbus.client.AsyncModbusTcpClient(
@@ -81,7 +80,9 @@ class Scheduler:
             RegisterTypeEnum.INPUT_REGISTER: client.read_input_registers,
         }[scheduler_data.register.register_type]
 
-        data_type = ModbusClientMixin.DATATYPE[scheduler_data.register.data_type.upper()]
+        data_type = ModbusClientMixin.DATATYPE[
+            scheduler_data.register.data_type.upper()
+        ]
         count = data_type.value[1]
 
         result = await read_func(
@@ -89,7 +90,6 @@ class Scheduler:
             count=count,
             device_id=scheduler_data.register.modbus_device_id,
         )
-
 
         value = client.convert_from_registers(result.registers, data_type)
 
@@ -99,11 +99,13 @@ class Scheduler:
         }
 
         async with AsyncMongoClient(
-                str(CONFIG.mongodb_host), port=CONFIG.mongodb_port
+            str(CONFIG.mongodb_host), port=CONFIG.mongodb_port
         ) as client:
             data_collection = client.modbus.get_collection("data")
             result = await data_collection.insert_one(modbus_data)
-            logger.info("data read", register_id = str(scheduler_data.register.id), value = value)
+            logger.info(
+                "data read", register_id=str(scheduler_data.register.id), value=value
+            )
 
 
 async def scheduler_loop():
@@ -113,4 +115,3 @@ async def scheduler_loop():
         # TODO - fix using updates from mongodb
         await scheduler.create_scheduler_jobs()
         await asyncio.sleep(20)
-
